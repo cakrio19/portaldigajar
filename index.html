@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Pengimbasan Penguatan Digitalisasi Pembelajaran</title>
+
+  <!-- =====================================================================
+       TEMPEL WEB APP URL GOOGLE APPS SCRIPT ANDA DI SINI
+       Ganti teks di dalam tanda kutip pada GAS_WEB_APP_URL dengan URL hasil
+       Deploy -> New Deployment -> Web App (Execute as: Me, Access: Anyone)
+       ===================================================================== -->
+  <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyqAzKVJf6Cww2SbbEOAbZHuyFOpShiolOmo2InWS1BmCMyqDiJkqWWK1neUX1w8Tow/exec";
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#172554',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Pengaturan cetak (Print) agar hasil RTL & Laporan Pengimbasan rapi di kertas A4 */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      #app-shell {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      @page {
+        size: A4;
+        margin: 15mm;
+      }
+    }
+    /* Transisi halus untuk tombol dan slide */
+    .slide-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- =====================================================================
+       AREA CETAK KHUSUS (Hanya muncul saat tombol Cetak RTL / Laporan diklik)
+       ===================================================================== -->
+  <div id="print-area" class="hidden bg-white text-black p-4"></div>
+
+  <!-- =====================================================================
+       KERANGKA UTAMA APLIKASI
+       ===================================================================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
+
+    <!-- Header & Navigasi Atas -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
+          <!-- Logo & Judul Portal -->
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchMenu('menu1')">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-teal-600 flex items-center justify-center text-white shadow-md shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Portal Pengimbasan Digitalisasi</h1>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">Penguatan Digitalisasi Pembelajaran • BOSP Kinerja Terbaik</p>
+            </div>
+          </div>
+
+          <!-- Status Koneksi & Tombol Akun -->
+          <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <span id="connection-badge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              Menunggu URL GAS (Mode Lokal)
+            </span>
+
+            <!-- Area Status Login (Diisi via JS) -->
+            <div id="auth-controls" class="flex items-center gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Bar Navigasi Menu Utama (Ramah Sentuh & Jelas untuk Usia 35-55 Tahun) -->
+        <nav class="flex items-center gap-2 overflow-x-auto pb-3 pt-1" aria-label="Menu Utama">
+          <button onclick="switchMenu('menu1')" id="nav-menu1" class="nav-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border">
+            1. Orientasi Kegiatan
+          </button>
+          <button onclick="switchMenu('menu2')" id="nav-menu2" class="nav-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border">
+            2. Penguatan Pemahaman
+          </button>
+          <button onclick="switchMenu('menu3')" id="nav-menu3" class="nav-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border">
+            3. Berbagi Praktik Baik
+          </button>
+          <button onclick="switchMenu('menu4')" id="nav-menu4" class="nav-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border">
+            4. Demonstrasi & Praktik
+          </button>
+          <button onclick="switchMenu('menu5')" id="nav-menu5" class="nav-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border">
+            5. Format RTL
+          </button>
+          <button onclick="switchMenu('menu6')" id="nav-menu6" class="nav-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border">
+            6. Bukti Beraktivitas
+          </button>
+          <button onclick="switchMenu('admin')" id="nav-admin" class="nav-btn hidden shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border">
+            Panel Administrator
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+      <!-- ===================================================================
+           MENU 1: ORIENTASI KEGIATAN (SLIDE TAYANG + ZOOM FONT)
+           =================================================================== -->
+      <section id="section-menu1" class="menu-section">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-brand-100 text-brand-800 text-xs font-bold uppercase tracking-wider">Menu 1</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Orientasi Kegiatan</h2>
+            </div>
+            <div class="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 px-2 hidden sm:inline">Ukuran Teks:</span>
+              <button onclick="adjustFont('m1', -2)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition" title="Perkecil Teks">A-</button>
+              <button onclick="resetFont('m1')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" title="Ukuran Normal">Normal</button>
+              <button onclick="adjustFont('m1', 2)" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition shadow-sm" title="Perbesar Teks">A+</button>
+            </div>
+          </div>
+
+          <div id="m1-slide-container" class="p-6 sm:p-10 min-h-[420px] slide-fade transition-all" style="font-size: 18px;"></div>
+
+          <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <button onclick="prevSlide('m1')" id="m1-prev" class="px-5 py-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 disabled:opacity-40 transition flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              Slide Sebelumnya
+            </button>
+            <div id="m1-dots" class="flex items-center gap-2"></div>
+            <button onclick="nextSlide('m1')" id="m1-next" class="px-5 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 disabled:opacity-40 transition flex items-center gap-2 shadow-sm">
+              Slide Berikutnya
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MENU 2: PENGUATAN PEMAHAMAN (SLIDE TAYANG + ZOOM FONT + FORMATIF)
+           =================================================================== -->
+      <section id="section-menu2" class="menu-section hidden">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-wider">Menu 2</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Penguatan Pemahaman</h2>
+            </div>
+            <div class="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 px-2 hidden sm:inline">Ukuran Teks:</span>
+              <button onclick="adjustFont('m2', -2)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">A-</button>
+              <button onclick="resetFont('m2')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Normal</button>
+              <button onclick="adjustFont('m2', 2)" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition shadow-sm">A+</button>
+            </div>
+          </div>
+
+          <div id="m2-slide-container" class="p-6 sm:p-10 min-h-[450px] slide-fade transition-all" style="font-size: 18px;"></div>
+
+          <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <button onclick="prevSlide('m2')" id="m2-prev" class="px-5 py-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 disabled:opacity-40 transition flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              Slide Sebelumnya
+            </button>
+            <div id="m2-dots" class="flex items-center gap-2"></div>
+            <button onclick="nextSlide('m2')" id="m2-next" class="px-5 py-3 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700 disabled:opacity-40 transition flex items-center gap-2 shadow-sm">
+              Slide Berikutnya
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MENU 3: BERBAGI PRAKTIK BAIK
+           =================================================================== -->
+      <section id="section-menu3" class="menu-section hidden">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-6 sm:p-8 border-b border-slate-200 bg-gradient-to-r from-indigo-50 via-white to-teal-50 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider">Menu 3</span>
+              <h2 class="text-2xl font-bold text-slate-900 mt-1">Berbagi Praktik Baik</h2>
+              <p class="text-slate-600 mt-1 text-base">Eksplorasi dokumentasi praktik baik implementasi digitalisasi pembelajaran satuan pendidikan pelaksana.</p>
+            </div>
+            <a href="https://boskin.my.id/sekolah/10807199" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md transition">
+              <span>Buka Portal Praktik Baik</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+          <div class="p-4 sm:p-6 bg-slate-50">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-inner">
+              <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
+                <span class="font-mono truncate">https://boskin.my.id/sekolah/10807199</span>
+                <span class="text-slate-500 hidden sm:inline">Jika pratinjau tidak tampil, klik tombol "Buka Portal Praktik Baik" di atas.</span>
+              </div>
+              <iframe src="https://boskin.my.id/sekolah/10807199" title="Berbagi Praktik Baik" class="w-full h-[540px] border-0"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MENU 4: DEMONSTRASI DAN PRAKTIK LANGSUNG
+           =================================================================== -->
+      <section id="section-menu4" class="menu-section hidden">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">Menu 4</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Demonstrasi dan Praktik Langsung</h2>
+          <p class="text-slate-600 text-base mt-1">Silakan klik masing-masing tahapan praktik berikut untuk merancang, menganalisis, mencari referensi, dan mengevaluasi media pembelajaran digital.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Kartu 1 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 font-extrabold text-xl flex items-center justify-center">1</span>
+                <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Merancang RPP</span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900">Tautan Merancang RPP Digital</h3>
+              <p class="text-slate-600 mt-2 text-base leading-relaxed">
+                <strong class="text-slate-800">Tujuan:</strong> Tersusunnya rancangan pembelajaran berbasis digital.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <a href="https://cakrio19.github.io/rppgen26/" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition shadow-sm">
+                <span>Buka Generator RPP Digital</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Kartu 2 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 font-extrabold text-xl flex items-center justify-center">2</span>
+                <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold">Analisis Kebutuhan</span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900">Halaman Analisis Kebutuhan MP Digital</h3>
+              <p class="text-slate-600 mt-2 text-base leading-relaxed">
+                <strong class="text-slate-800">Tujuan:</strong> Tersedianya produk media atau sumber belajar digital.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <a href="https://cakrio19.github.io/anabutmpi/" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-semibold transition shadow-sm">
+                <span>Buka Analisis Kebutuhan MP Digital</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Kartu 3 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 font-extrabold text-xl flex items-center justify-center">3</span>
+                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">Repositori Media</span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900">Halaman Repositori MP Digital</h3>
+              <p class="text-slate-600 mt-2 text-base leading-relaxed">
+                <strong class="text-slate-800">Tujuan:</strong> Tersedianya produk media atau sumber belajar digital.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <a href="https://cakrio19.github.io/bankmpi/" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition shadow-sm">
+                <span>Buka Repositori MP Digital</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Kartu 4 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 font-extrabold text-xl flex items-center justify-center">4</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Evaluasi Media</span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900">Tautan Evaluasi MP Digital</h3>
+              <p class="text-slate-600 mt-2 text-base leading-relaxed">
+                <strong class="text-slate-800">Tujuan:</strong> Meningkatnya kemampuan pendidik mengevaluasi efektivitas media digital.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <a href="https://cakrio19.github.io/evadigajar/" target="_blank" rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition shadow-sm">
+                <span>Buka Evaluasi MP Digital</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MENU 5: FORMAT RENCANA TINDAK LANJUT (RTL)
+           =================================================================== -->
+      <section id="section-menu5" class="menu-section hidden">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-slate-200">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider">Menu 5</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Format Rencana Tindak Lanjut (RTL)</h2>
+              <p class="text-slate-600 text-base mt-1">Isi refleksi dan rencana tindak lanjut satuan pendidikan, lalu simpan atau ekstrak & cetak menjadi dokumen resmi.</p>
+            </div>
+            <div id="rtl-school-badge" class="px-4 py-2 rounded-2xl bg-slate-100 text-slate-700 text-sm font-semibold">
+              Mode Pengisian Bebas (Login sekolah untuk menyimpan ke progress)
+            </div>
+          </div>
+
+          <form id="rtl-form" class="mt-6 space-y-8" onsubmit="event.preventDefault(); saveRTL();">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Nama Satuan Pendidikan</label>
+                <select id="rtl-school-select" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                  <option value="SMPN 7 Bandar Lampung (10807192)">SMPN 7 Bandar Lampung (10807192)</option>
+                  <option value="SMPN 32 Bandar Lampung (69947557)">SMPN 32 Bandar Lampung (69947557)</option>
+                  <option value="SMPN 43 Bandar Lampung (70001859)">SMPN 43 Bandar Lampung (70001859)</option>
+                  <option value="SMP IT Cahaya Ilmu (70048788)">SMP IT Cahaya Ilmu (70048788)</option>
+                  <option value="SMP DCC Global School (69761960)">SMP DCC Global School (69761960)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Penyusunan</label>
+                <input type="date" id="rtl-tanggal" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base focus:ring-2 focus:ring-brand-500 outline-none">
+              </div>
+            </div>
+
+            <!-- Bagian 1: Refleksi -->
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm font-extrabold">1</span>
+                Bagian 1 — Refleksi Kegiatan
+              </h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-2">Kesan</label>
+                  <textarea id="rtl-kesan" rows="4" placeholder="Tuliskan kesan Anda selama mengikuti kegiatan pengimbasan..."
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-2">Masukan</label>
+                  <textarea id="rtl-masukan" rows="4" placeholder="Tuliskan masukan membangun untuk pelaksanaan pengimbasan..."
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bagian 2: Rencana Tindak Lanjut -->
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-sm font-extrabold">2</span>
+                Bagian 2 — Rencana Tindak Lanjut
+              </h3>
+              <div class="space-y-5">
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-2">Praktik yang Akan Diterapkan</label>
+                  <textarea id="rtl-praktik" rows="3" placeholder="Contoh: Pemanfaatan Papan Interaktif Digital (PID) dan pengembangan media pembelajaran berbasis AI di kelas..."
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-2">Langkah Kegiatan <span class="font-normal text-slate-500">(Nilai awal dapat diubah sesuai kebutuhan)</span></label>
+                  <textarea id="rtl-langkah" rows="4"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none">1. Orientasi
+2. Penguatan Pemahaman
+3. Berbagi praktik baik
+4. Demonstrasi dan Praktik Langsung</textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Penanggung Jawab</label>
+                    <input type="text" id="rtl-pj" placeholder="Contoh: Kepala Sekolah / Wakakur / Tim Pengembang"
+                      class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Waktu Pelaksanaan</label>
+                    <input type="text" id="rtl-waktu" placeholder="Contoh: November – Desember 2026"
+                      class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-2">Indikator Keberhasilan <span class="font-normal text-slate-500">(Nilai awal dapat diubah)</span></label>
+                  <textarea id="rtl-indikator" rows="6"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none">a. Meningkatnya pemahaman pendidik mengenai pemanfaatan teknologi untuk pembelajaran.
+b. Tersusunnya rancangan pembelajaran berbasis digital.
+c. Tersedianya produk media atau sumber belajar digital.
+d. Meningkatnya kemampuan pendidik mengevaluasi efektivitas media digital.
+e. Tersusunnya rencana penerapan dan refleksi pemanfaatan teknologi di satuan pendidikan sasaran.</textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-2">Bukti Dukung</label>
+                  <textarea id="rtl-bukti" rows="2" placeholder="Contoh: Daftar hadir, Surat Tugas, Foto kegiatan, RPP Digital, Media Pembelajaran, Lembar Evaluasi"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bagian Penandatangan Cetak RTL (3 Peserta + 1 Mengetahui Penanggung Jawab) -->
+            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+              <h3 class="text-base font-bold text-slate-900 mb-3">Data Penandatangan (Untuk Dokumen Cetak RTL)</h3>
+              <p class="text-sm text-slate-600 mb-4">Bagian bawah dokumen cetak menampilkan tanda tangan 3 orang peserta pengimbasan dari sekolah serta 1 orang mengetahui penanggung jawab pengimbasan.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Peserta Pengimbasan 1</label>
+                  <input type="text" id="rtl-p1" placeholder="Nama Lengkap & Gelar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Peserta Pengimbasan 2</label>
+                  <input type="text" id="rtl-p2" placeholder="Nama Lengkap & Gelar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Peserta Pengimbasan 3</label>
+                  <input type="text" id="rtl-p3" placeholder="Nama Lengkap & Gelar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Mengetahui (PJ Pengimbasan)</label>
+                  <input type="text" id="rtl-mengetahui" placeholder="Nama Penanggung Jawab" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                </div>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi RTL -->
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-200">
+              <button type="submit" class="px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-sm transition flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                Simpan RTL ke Portal
+              </button>
+              <button type="button" onclick="printRTL()" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Ekstrak & Cetak RTL
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MENU 6: BUKTI BERAKTIVITAS (GALERI PUBLIK TANPA LOGIN + UPLOAD PESERTA)
+           =================================================================== -->
+      <section id="section-menu6" class="menu-section hidden">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">Menu 6</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Bukti Beraktivitas</h2>
+            <p class="text-slate-600 text-base mt-1">Hasil unggahan sekolah dapat dilihat secara publik tanpa login. Untuk mengunggah bukti, silakan login menggunakan NPSN sekolah.</p>
+          </div>
+          <div class="inline-flex bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+            <button onclick="switchMenu6Tab('public')" id="m6-tab-public" class="px-5 py-2.5 rounded-xl text-sm font-bold transition">
+              Hasil Upload Publik
+            </button>
+            <button onclick="switchMenu6Tab('upload')" id="m6-tab-upload" class="px-5 py-2.5 rounded-xl text-sm font-bold transition">
+              Unggah Bukti Sekolah
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB PUBLIK (TANPA LOGIN) -->
+        <div id="m6-panel-public" class="space-y-6">
+          <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-4">
+            <div class="flex-1 min-w-[220px]">
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Filter Sekolah</label>
+              <select id="filter-public-school" onchange="renderPublicGallery()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold">
+                <option value="ALL">Semua Sekolah Sasaran (5 Sekolah)</option>
+              </select>
+            </div>
+            <div class="flex-1 min-w-[220px]">
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Filter Jenis Bukti</label>
+              <select id="filter-public-category" onchange="renderPublicGallery()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold">
+                <option value="ALL">Semua Jenis Bukti (8 Kategori)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="public-gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- TAB UPLOAD PESERTA (WAJIB LOGIN NPSN) -->
+        <div id="m6-panel-upload" class="hidden">
+          <div id="upload-auth-notice" class="bg-white rounded-3xl border border-slate-200 p-8 text-center max-w-xl mx-auto shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900">Login Peserta Sekolah Diperlukan</h3>
+            <p class="text-slate-600 mt-2 text-base">Silakan masuk menggunakan NPSN sekolah yang terdaftar untuk mengunggah 8 bukti beraktivitas. Seluruh berkas gambar akan dikompresi secara otomatis.</p>
+            <button onclick="openLoginModal('school')" class="mt-6 px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-sm transition">
+              Masuk Menggunakan NPSN Sekolah
+            </button>
+          </div>
+
+          <div id="upload-school-workspace" class="hidden space-y-6">
+            <div class="bg-brand-50 border border-brand-200 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold text-brand-700 uppercase tracking-wider">Sedang Login Sebagai Peserta</p>
+                <h3 id="upload-school-name" class="text-xl font-extrabold text-brand-900 mt-0.5"></h3>
+              </div>
+              <div class="text-right">
+                <p class="text-xs font-semibold text-brand-700">Progress Bukti Sekolah Anda</p>
+                <p id="upload-school-progress-text" class="text-2xl font-extrabold text-brand-900">0 / 8</p>
+              </div>
+            </div>
+
+            <div id="upload-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           PANEL ADMINISTRATOR (PROGRESS, HAPUS, CETAK LAPORAN, GAS BACKEND)
+           =================================================================== -->
+      <section id="section-admin" class="menu-section hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold uppercase tracking-wider">Administrator</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Dashboard Monitoring Pengimbasan</h2>
+            <p class="text-slate-600 text-base mt-1">Pantau capaian 5 sekolah sasaran, kelola bukti unggahan, cetak laporan resmi, dan salin kode backend Google Apps Script.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="openGasModal()" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              Kode Google Apps Script
+            </button>
+            <button onclick="printAdminReport()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-sm flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Cetak Laporan Pengimbasan
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-200 bg-slate-50">
+            <h3 class="text-lg font-bold text-slate-900">Progress Pengerjaan Tugas Sekolah Sasaran</h3>
+            <p class="text-sm text-slate-500">Mencakup 8 kategori Bukti Beraktivitas + 1 dokumen RTL (Total 9 target per sekolah).</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                  <th class="py-4 px-6">Sekolah & NPSN</th>
+                  <th class="py-4 px-4 text-center">Bukti (8)</th>
+                  <th class="py-4 px-4 text-center">RTL (1)</th>
+                  <th class="py-4 px-6">Progress Keseluruhan</th>
+                  <th class="py-4 px-6 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-progress-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Kelola Data Unggahan Bukti Beraktivitas</h3>
+              <p class="text-sm text-slate-500">Administrator dapat meninjau atau menghapus bukti yang tidak sesuai.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                  <th class="py-4 px-6">Sekolah</th>
+                  <th class="py-4 px-4">Kategori Bukti</th>
+                  <th class="py-4 px-4">Tipe & Ukuran</th>
+                  <th class="py-4 px-4">Waktu Unggah</th>
+                  <th class="py-4 px-6 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-uploads-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-500">
+        <p>© 2026 Portal Pengimbasan Penguatan Digitalisasi Pembelajaran • BOSP Kinerja Terbaik</p>
+        <p>Teknologi: GitHub Pages + Google Apps Script • Kompresi Berkas Otomatis</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       MODAL LOGIN (PESERTA NPSN & ADMINISTRATOR)
+       ===================================================================== -->
+  <div id="modal-login" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 slide-fade">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-extrabold text-slate-900">Masuk ke Portal</h3>
+        <button onclick="closeModal('modal-login')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-6">
+        <button type="button" id="login-tab-school" onclick="setLoginMode('school')" class="py-2.5 rounded-xl text-sm font-bold transition">Peserta (NPSN)</button>
+        <button type="button" id="login-tab-admin" onclick="setLoginMode('admin')" class="py-2.5 rounded-xl text-sm font-semibold transition">Administrator</button>
+      </div>
+
+      <form id="login-form" onsubmit="event.preventDefault(); handleLogin();" class="space-y-4">
+        <div id="login-school-field">
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">NPSN Sekolah Terdaftar</label>
+          <input type="text" id="login-npsn" inputmode="numeric" placeholder="Masukkan 8 digit NPSN (cth: 10807192)"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none">
+          <p class="text-xs text-slate-500 mt-1.5">Khusus: 10807192, 69947557, 70001859, 70048788, 69761960</p>
+        </div>
+
+        <div id="login-admin-field" class="hidden">
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">ID Administrator</label>
+          <input type="text" id="login-admin-id" value="admin" readonly
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 text-base font-semibold">
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">PIN Akses</label>
+          <input type="password" id="login-pin" placeholder="Masukkan PIN"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:ring-2 focus:ring-brand-500 outline-none">
+          <p id="login-pin-hint" class="text-xs text-slate-500 mt-1.5">PIN standar purwarupa peserta: <strong class="text-slate-700">123456</strong></p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-md transition">
+          Masuk Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL GANTI PIN (TERSEDIA UNTUK ADMIN & PESERTA)
+       ===================================================================== -->
+  <div id="modal-pin" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 slide-fade">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-extrabold text-slate-900">Ganti PIN Akses</h3>
+        <button onclick="closeModal('modal-pin')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="pin-account-label" class="text-sm text-slate-600 mb-4"></p>
+      <form onsubmit="event.preventDefault(); handleChangePin();" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">PIN Lama</label>
+          <input type="password" id="pin-old" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">PIN Baru (Minimal 4 karakter)</label>
+          <input type="password" id="pin-new" required minlength="4" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">Konfirmasi PIN Baru</label>
+          <input type="password" id="pin-confirm" required minlength="4" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-sm transition">
+          Simpan PIN Baru
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL PRATINJAU GAMBAR / BUKTI
+       ===================================================================== -->
+  <div id="modal-preview" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl slide-fade">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="preview-title" class="text-lg font-bold text-slate-900"></h3>
+          <p id="preview-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('modal-preview')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="preview-body" class="p-6 bg-slate-50 max-h-[75vh] overflow-auto flex flex-col items-center justify-center"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI HAPUS (PENGGANTI confirm() BAWAAN)
+       ===================================================================== -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 slide-fade">
+      <h3 class="text-lg font-extrabold text-slate-900">Konfirmasi Penghapusan</h3>
+      <p id="confirm-message" class="text-slate-600 text-sm mt-2 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button onclick="closeModal('modal-confirm')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Batal</button>
+        <button id="confirm-yes-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KODE GOOGLE APPS SCRIPT (BACKEND SIAP DEPLOY)
+       ===================================================================== -->
+  <div id="modal-gas" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl slide-fade">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Kode Backend Google Apps Script (Code.gs)</h3>
+          <p class="text-xs text-slate-500">Deploy sebagai Web App (Anyone), lalu tempel URL-nya pada baris 12 di index.html</p>
+        </div>
+        <button onclick="closeModal('modal-gas')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-200 text-slate-700">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-sm text-blue-900">
+          <strong>Langkah Integrasi GitHub + Google Apps Script:</strong>
+          <ol class="list-decimal ml-5 mt-1.5 space-y-1">
+            <li>Buat Google Spreadsheet baru, buka menu <strong>Ekstensi → Apps Script</strong>.</li>
+            <li>Salin kode di bawah ini ke berkas <code>Code.gs</code>, lalu klik <strong>Deploy → New Deployment → Web App</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+            <li>Salin URL Web App yang berakhiran <code>/exec</code>, lalu tempel langsung ke variabel <code>GAS_WEB_APP_URL</code> pada bagian paling atas berkas <code>index.html</code> ini, lalu unggah ke repositori GitHub Pages Anda.</li>
+          </ol>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="copyGasCode()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm">
+            Salin Kode Code.gs
+          </button>
+        </div>
+        <textarea id="gas-code-textarea" readonly rows="16" class="w-full font-mono text-xs bg-slate-900 text-emerald-300 p-4 rounded-2xl border border-slate-700 outline-none"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFIKASI (PENGGANTI alert() BAWAAN)
+       ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- =====================================================================
+       LOGIKA JAVASCRIPT UTAMA
+       ===================================================================== -->
+  <script>
+    /**
+     * VALIDASI STATUS KONEKSI GOOGLE APPS SCRIPT
+     */
+    const IS_GAS_CONNECTED =
+      typeof GAS_WEB_APP_URL === "string" &&
+      GAS_WEB_APP_URL.startsWith("https://script.google.com/macros/s/") &&
+      !GAS_WEB_APP_URL.includes("TEMPEL_URL_WEB_APP_GAS_ANDA_DI_SINI");
+
+    /**
+     * DAFTAR SEKOLAH YANG DIIZINKAN LOGIN (TERBATAS 5 SEKOLAH)
+     */
+    const ALLOWED_SCHOOLS = [
+      { npsn: "10807192", name: "SMPN 7 Bandar Lampung" },
+      { npsn: "69947557", name: "SMPN 32 Bandar Lampung" },
+      { npsn: "70001859", name: "SMPN 43 Bandar Lampung" },
+      { npsn: "70048788", name: "SMP IT Cahaya Ilmu" },
+      { npsn: "69761960", name: "SMP DCC Global School" }
+    ];
+
+    /**
+     * 8 KATEGORI BUKTI BERAKTIVITAS (MENU 6)
+     */
+    const EVIDENCE_CATEGORIES = [
+      { id: "daftar_hadir", label: "Upload Daftar Hadir", allowLink: false, desc: "Unggah foto/scan daftar hadir peserta (kompresi otomatis)." },
+      { id: "surat_tugas", label: "Upload Surat Tugas", allowLink: false, desc: "Unggah foto/scan surat tugas pengimbasan (kompresi otomatis)." },
+      { id: "foto_kegiatan", label: "Foto Kegiatan Peserta Pengimbasan", allowLink: false, desc: "Unggah dokumentasi foto aktivitas peserta di ruangan." },
+      { id: "identifikasi_kebutuhan", label: "Identifikasi Kebutuhan Peserta", allowLink: true, desc: "Masukkan tautan hasil atau unggah tangkapan layar/gambar." },
+      { id: "rancangan_rpp", label: "Hasil Rancangan RPP Digital", allowLink: true, desc: "Masukkan tautan RPP atau unggah gambar hasil rancangan RPP." },
+      { id: "analisis_mp", label: "Analisis Kebutuhan Media Pembelajaran Digital", allowLink: true, desc: "Masukkan tautan atau unggah gambar hasil analisis kebutuhan MP." },
+      { id: "media_belajar", label: "Media / Sumber Belajar Digital", allowLink: true, desc: "Masukkan tautan media pembelajaran atau unggah gambar produk." },
+      { id: "evaluasi_mp", label: "Evaluasi Media Pembelajaran Digital", allowLink: true, desc: "Masukkan tautan atau unggah gambar hasil evaluasi media digital." }
+    ];
+
+    const STORAGE_KEY = "portal_pengimbasan_digajar_v1";
+
+    /**
+     * STATE APLIKASI
+     */
+    let appState = {
+      pins: {
+        admin: "202600",
+        "10807192": "123456",
+        "69947557": "123456",
+        "70001859": "123456",
+        "70048788": "123456",
+        "69761960": "123456"
+      },
+      poll: {
+        meningkat: 12,
+        belum: 2
+      },
+      rtls: {},
+      uploads: [
+        {
+          id: "sample-1",
+          npsn: "10807192",
+          schoolName: "SMPN 7 Bandar Lampung",
+          categoryId: "foto_kegiatan",
+          categoryLabel: "Foto Kegiatan Peserta Pengimbasan",
+          type: "image",
+          fileName: "foto_kegiatan_smpn7.jpg",
+          originalSize: "2.1 MB",
+          compressedSize: "148 KB",
+          url: "https://placehold.co/900x560/dbeafe/1e40af?text=Dokumentasi+Kegiatan+Pengimbasan+SMPN+7",
+          link: "",
+          uploadedAt: "28 Nov 2026, 09:15"
+        },
+        {
+          id: "sample-2",
+          npsn: "10807192",
+          schoolName: "SMPN 7 Bandar Lampung",
+          categoryId: "rancangan_rpp",
+          categoryLabel: "Hasil Rancangan RPP Digital",
+          type: "link",
+          fileName: "Tautan RPP Digital",
+          originalSize: "-",
+          compressedSize: "Tautan URL",
+          url: "",
+          link: "https://cakrio19.github.io/rppgen26/",
+          uploadedAt: "28 Nov 2026, 10:05"
+        }
+      ]
+    };
+
+    let currentSession = null;
+    let currentMenu = "menu1";
+    let loginMode = "school";
+    let slideIndex = { m1: 0, m2: 0 };
+    let fontSizes = { m1: 18, m2: 18 };
+    let pendingConfirmAction = null;
+
+    /**
+     * =====================================================================
+     * DATA SLIDE MENU 1 & MENU 2
+     * =====================================================================
+     */
+    const LINK_PANDUAN = "https://drive.google.com/file/d/1RL6UdQDOv3qfOB_OD172FwESbpJP9H4m/view?usp=drive_link";
+    const LINK_JADWAL = "https://drive.google.com/file/d/1qYxdK6VNtzMXNnAOuO5U9kDCRkXGi0Xm/view?usp=drive_link";
+
+    function getDownloadButtonsHTML() {
+      return `
+        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap gap-3">
+          <a href="${LINK_PANDUAN}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold text-sm border border-brand-200 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Unduh Panduan Pengimbasan
+          </a>
+          <a href="${LINK_JADWAL}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold text-sm border border-teal-200 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Unduh Jadwal Pengimbasan
+          </a>
+        </div>
+      `;
+    }
+
+    const MENU1_SLIDES = [
+      () => `
+        <div class="space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 text-sm font-bold">
+            Slide 1 dari 3 • Pendahuluan
+          </div>
+          <h3 class="text-[1.45em] font-extrabold text-slate-900 leading-snug">Peran Hari Ini</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-blue-50 to-white border border-blue-200">
+              <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold mb-4">1</div>
+              <h4 class="font-bold text-slate-900 text-[1.08em] mb-2">Satuan Pendidikan Penerima BOSP Kinerja Terbaik</h4>
+              <p class="text-slate-700 leading-relaxed">Sebagai pelaksana utama pengimbasan yang berbagi pengetahuan, pengalaman, dan praktik baik yang telah terwujud.</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-teal-50 to-white border border-teal-200">
+              <div class="w-11 h-11 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold mb-4">2</div>
+              <h4 class="font-bold text-slate-900 text-[1.08em] mb-2">Satuan Pendidikan Sasaran Pengimbasan</h4>
+              <p class="text-slate-700 leading-relaxed">Sebagai penerima manfaat yang mempelajari, mengadaptasi, dan menerapkan praktik baik sesuai dengan kebutuhan dan kondisi satuan pendidikan.</p>
+            </div>
+          </div>
+          ${getDownloadButtonsHTML()}
+        </div>
+      `,
+      () => `
+        <div class="space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 text-sm font-bold">
+            Slide 2 dari 3 • Arah Pengimbasan
+          </div>
+          <h3 class="text-[1.45em] font-extrabold text-slate-900 leading-snug">Arah Pengimbasan</h3>
+          <div class="space-y-4">
+            <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="text-slate-800 leading-relaxed"><strong>Pengimbasan SPMI</strong> diarahkan agar satuan pendidikan sasaran mampu mengintegrasikan penjaminan mutu ke dalam pengelolaan program dan kegiatan sekolah.</p>
+              <span class="shrink-0 self-start px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold tracking-wide">SELESAI</span>
+            </div>
+            <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="text-slate-800 leading-relaxed"><strong>Pengimbasan pada LitNum</strong> diarahkan pada penyebarluasan strategi pembelajaran yang efektif, penggunaan asesmen untuk mengidentifikasi kebutuhan belajar, serta pengembangan lingkungan belajar yang mendukung peningkatan kompetensi literasi dan numerasi peserta didik.</p>
+              <span class="shrink-0 self-start px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold tracking-wide">SELESAI</span>
+            </div>
+            <div class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 flex flex-col sm:flex-row sm:items-start justify-between gap-3 shadow-sm">
+              <p class="text-slate-900 leading-relaxed"><strong>Pengimbasan pada Digitalisasi Pembelajaran</strong> diharapkan mendorong pendidik untuk memanfaatkan teknologi secara terarah, bukan sekadar sebagai pelengkap, melainkan sebagai sarana untuk memperkaya pengalaman belajar dan meningkatkan keterlibatan peserta didik melalui pemanfaatan <strong>Papan Interaktif Digital (PID)</strong>.</p>
+              <span class="shrink-0 self-start px-3.5 py-1 rounded-full bg-amber-500 text-white text-xs font-extrabold tracking-wide">ON PROGRESS</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold text-indigo-700 uppercase">Langkah Awal Peserta</p>
+              <p class="font-bold text-indigo-950">Tautan Identifikasi Kebutuhan Peserta</p>
+            </div>
+            <a href="https://cakrio19.github.io/anabutdigajar/" target="_blank" rel="noopener noreferrer"
+               class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+              Buka Identifikasi Kebutuhan →
+            </a>
+          </div>
+          ${getDownloadButtonsHTML()}
+        </div>
+      `,
+      () => `
+        <div class="space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 text-sm font-bold">
+            Slide 3 dari 3 • Harapan Bersama
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-900 text-white leading-relaxed">
+            “Pengimbasan praktik baik merupakan bagian dari upaya membangun ekosistem pendidikan yang saling belajar, berbagi, dan bertumbuh bersama untuk meningkatkan mutu layanan pendidikan secara berkelanjutan.”
+          </div>
+          <div>
+            <h3 class="text-[1.25em] font-extrabold text-slate-900 mb-4">Harapan untuk Sekolah Sasaran:</h3>
+            <ul class="space-y-3">
+              <li class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-extrabold text-brand-600">a.</span><span>Meningkatnya pemahaman pendidik mengenai pemanfaatan teknologi untuk pembelajaran.</span></li>
+              <li class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-extrabold text-brand-600">b.</span><span>Tersusunnya rancangan pembelajaran berbasis digital.</span></li>
+              <li class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-extrabold text-brand-600">c.</span><span>Tersedianya produk media atau sumber belajar digital.</span></li>
+              <li class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-extrabold text-brand-600">d.</span><span>Meningkatnya kemampuan pendidik mengevaluasi efektivitas media digital.</span></li>
+              <li class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-extrabold text-brand-600">e.</span><span>Tersusunnya rencana penerapan dan refleksi pemanfaatan teknologi di satuan pendidikan sasaran.</span></li>
+            </ul>
+          </div>
+          ${getDownloadButtonsHTML()}
+        </div>
+      `
+    ];
+
+    const MENU2_SLIDES = [
+      () => `
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-8 py-4">
+          <div class="flex-1 space-y-5 text-center lg:text-left">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 text-sm font-bold">Slide 1 dari 5 • Pengantar Materi</span>
+            <h3 class="text-[1.8em] font-extrabold text-slate-900 leading-tight">
+              “Pengimbasan Penguatan Digitalisasi Pembelajaran”
+            </h3>
+            <div class="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-slate-100 border border-slate-200">
+              <span class="w-3 h-3 rounded-full bg-teal-500"></span>
+              <span class="font-bold text-slate-800">Petugas Pengimbasan: Rio | Guru Informatika</span>
+            </div>
+          </div>
+
+          <div class="shrink-0 flex flex-col items-center">
+            <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-br from-teal-50 to-brand-100 border-4 border-white shadow-xl flex items-center justify-center p-4">
+              <svg viewBox="0 0 220 220" class="w-full h-full" aria-label="Ilustrasi Petugas Pengimbasan Rio">
+                <path d="M35 215 C40 165, 70 152, 110 152 C150 152, 180 165, 185 215 Z" fill="#1e3a8a"/>
+                <path d="M90 152 L110 178 L130 152 Z" fill="#ffffff"/>
+                <rect x="94" y="130" width="32" height="28" rx="10" fill="#f1c29b"/>
+                <ellipse cx="62" cy="96" rx="9" ry="14" fill="#e8b288"/>
+                <ellipse cx="158" cy="96" rx="9" ry="14" fill="#e8b288"/>
+                <path d="M65 86 C65 44, 155 44, 155 86 L155 104 C155 134, 134 148, 110 148 C86 148, 65 134, 65 104 Z" fill="#f5caa5"/>
+                <path d="M84 56 Q96 48 108 51" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.75"/>
+                <path d="M68 106 C68 136, 88 153, 110 153 C132 153, 152 136, 152 106 C146 117, 134 127, 110 127 C86 127, 74 117, 68 106 Z" fill="#1e293b"/>
+                <path d="M86 105 Q110 126 134 105 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="mt-3 text-xs font-semibold text-slate-500">Rio • Guru Informatika</span>
+          </div>
+        </div>
+      `,
+      () => `
+        <div class="space-y-6">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 text-sm font-bold">Slide 2 dari 5 • Konsep Leverage</span>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <h3 class="text-[1.45em] font-extrabold text-slate-900">Kekuatan <em>Leverage</em> dalam Bekerja</h3>
+              <p class="text-slate-700 leading-relaxed">
+                <strong>Leverage</strong> berarti melipatgandakan hasil kerjamu tanpa harus melipatgandakan jam kerja atau tenagamu sendiri. Dalam bisnis dan membangun kekayaan, memanfaatkan produk orang lain, waktu orang lain, serta uang orang lain memungkinkanmu berkembang melampaui batas kemampuan pribadimu.
+              </p>
+              <div class="p-5 rounded-2xl bg-gradient-to-r from-brand-600 to-teal-600 text-white shadow-md">
+                <p class="font-extrabold text-[1.15em]">✨ Kecerdasan Buatan (AI) berpotensi menjadi <em>leverage</em> bagi pendidik.</p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-50 rounded-3xl p-5 border border-slate-200">
+              <svg viewBox="0 0 360 220" class="w-full h-auto" aria-label="Ilustrasi Tuas Pengungkit Leverage">
+                <line x1="15" y1="190" x2="345" y2="190" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="120,190 148,138 176,190" fill="#0f766e"/>
+                <text x="148" y="208" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">Teknologi &amp; AI</text>
+                <line x1="45" y1="115" x2="320" y2="176" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+                <rect x="26" y="34" width="112" height="78" rx="16" fill="#2563eb"/>
+                <text x="82" y="69" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">HASIL &amp;</text>
+                <text x="82" y="89" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">DAMPAK BESAR</text>
+                <line x1="305" y1="95" x2="305" y2="152" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+                <polygon points="295,146 315,146 305,164" fill="#f59e0b"/>
+                <text x="305" y="72" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">Usaha Terukur</text>
+                <text x="305" y="87" text-anchor="middle" font-size="11" fill="#b45309">(Guru + AI)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `,
+      () => `
+        <div class="space-y-6">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 text-sm font-bold">Slide 3 dari 5 • Konsep Inti</span>
+          <h3 class="text-[1.45em] font-extrabold text-slate-900">Pengertian Digitalisasi Pembelajaran</h3>
+          <p class="p-6 rounded-2xl bg-brand-50 border border-brand-200 text-slate-800 leading-relaxed">
+            <strong>Digitalisasi pembelajaran</strong> merupakan upaya transformasi sistem pendidikan melalui pemanfaatan teknologi digital untuk memperluas akses, meningkatkan mutu layanan, dan menyesuaikan proses belajar-mengajar dengan perkembangan zaman.
+          </p>
+          <h4 class="font-bold text-slate-900 text-[1.15em]">Lingkup Digitalisasi Pembelajaran:</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-6 rounded-2xl bg-white border-2 border-slate-200 shadow-sm">
+              <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-100 text-amber-800 font-extrabold mb-3">1</div>
+              <h5 class="font-bold text-slate-900 mb-2">Perangkat dan Dukungan Infrastruktur</h5>
+              <p class="text-slate-600 leading-relaxed">Meliputi ketersediaan listrik, jaringan internet yang memadai, serta Papan Interaktif Digital (PID).</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-white border-2 border-teal-200 shadow-sm">
+              <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-teal-100 text-teal-800 font-extrabold mb-3">2</div>
+              <h5 class="font-bold text-slate-900 mb-2">Teknis Pemanfaatan Digitalisasi Pembelajaran</h5>
+              <p class="text-slate-600 leading-relaxed">Meliputi penerapannya dalam pembelajaran, pengembangan media interaktif, pemanfaatan sumber belajar digital, dan penguatan praktik pembelajaran yang sesuai dengan kebutuhan peserta didik.</p>
+            </div>
+          </div>
+        </div>
+      `,
+      () => `
+        <div class="space-y-6">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 text-sm font-bold">Slide 4 dari 5 • Landasan Pemilihan Media</span>
+          <blockquote class="p-7 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-lg relative">
+            <p class="leading-relaxed italic">
+              “Terdapat lima kriteria utama yang menjadi pertimbangan dalam pemilihan media pembelajaran digital, yaitu kesesuaian dengan tujuan pembelajaran, karakteristik peserta didik, kompetensi dan literasi digital guru, ketersediaan sarana dan infrastruktur teknologi, serta kemudahan penggunaan dan efektivitas media.”
+            </p>
+            <footer class="mt-4 text-teal-300 font-bold not-italic">— (Maritasari dkk., 2026)</footer>
+          </blockquote>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <a href="https://drive.google.com/file/d/1dQjq9_espV3DBRAb2A6hawtZsUiNR9DV/view?usp=sharing" target="_blank" rel="noopener noreferrer"
+               class="p-5 rounded-2xl bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center justify-between transition">
+              <div>
+                <span class="text-xs font-bold text-blue-700 uppercase">Referensi Ilmiah</span>
+                <p class="font-bold text-blue-950 mt-0.5">Unduh Artikel Lengkap</p>
+              </div>
+              <svg class="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </a>
+            <a href="https://s.id/ifmpi9" target="_blank" rel="noopener noreferrer"
+               class="p-5 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 flex items-center justify-between transition">
+              <div>
+                <span class="text-xs font-bold text-teal-700 uppercase">Inspirasi Nyata</span>
+                <p class="font-bold text-teal-950 mt-0.5">Contoh Digitalisasi Pembelajaran</p>
+              </div>
+              <svg class="w-6 h-6 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        </div>
+      `,
+      () => {
+        const total = appState.poll.meningkat + appState.poll.belum;
+        const pctMeningkat = total ? Math.round((appState.poll.meningkat / total) * 100) : 0;
+        const pctBelum = total ? (100 - pctMeningkat) : 0;
+        return `
+          <div class="space-y-6">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-sm font-bold">Slide 5 dari 5 • Cek Pemahaman Formatif</span>
+            <h3 class="text-[1.4em] font-extrabold text-slate-900 leading-snug">
+              Sejauh ini, apakah pemahaman Anda mengenai pemanfaatan teknologi untuk pembelajaran meningkat?
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button onclick="submitFormative('meningkat')"
+                class="p-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[1.1em] shadow-md transition flex items-center justify-center gap-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Meningkat
+              </button>
+              <button onclick="submitFormative('belum')"
+                class="p-6 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-[1.1em] shadow-md transition flex items-center justify-center gap-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Belum Meningkat
+              </button>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-slate-900">Hasil Progress Pemahaman Peserta</h4>
+                <span class="text-sm font-semibold text-slate-500">Total Respon: ${total} Peserta</span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-sm font-bold mb-1">
+                    <span class="text-emerald-700">Meningkat</span>
+                    <span class="text-emerald-800">${appState.poll.meningkat} suara (${pctMeningkat}%)</span>
+                  </div>
+                  <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: ${pctMeningkat}%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-sm font-bold mb-1">
+                    <span class="text-amber-700">Belum Meningkat</span>
+                    <span class="text-amber-800">${appState.poll.belum} suara (${pctBelum}%)</span>
+                  </div>
+                  <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: ${pctBelum}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    ];
+
+    /**
+     * =====================================================================
+     * INISIALISASI & PENYIMPANAN DATA (LOCALSTORAGE + SINKRONISASI GAS)
+     * =====================================================================
+     */
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error("Gagal memuat penyimpanan lokal:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast("Penyimpanan lokal penuh. Pastikan URL Google Apps Script sudah ditempel.", "error");
+      }
+    }
+
+    async function callGasApi(action, payload = {}) {
+      if (!IS_GAS_CONNECTED) return null;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...payload })
+        });
+        return await res.json();
+      } catch (err) {
+        console.error("GAS API Error:", err);
+        return null;
+      }
+    }
+
+    async function syncFromGas() {
+      if (!IS_GAS_CONNECTED) return;
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=getState`);
+        const data = await res.json();
+        if (data && data.status === "ok") {
+          if (Array.isArray(data.uploads)) appState.uploads = data.uploads;
+          if (data.rtls) appState.rtls = data.rtls;
+          if (data.poll) appState.poll = { ...appState.poll, ...data.poll };
+          if (data.pins) appState.pins = { ...appState.pins, ...data.pins };
+          saveState();
+          refreshAllViews();
+        }
+      } catch (err) {
+        console.warn("Gagal sinkron awal GAS, menggunakan cache lokal:", err);
+      }
+    }
+
+    /**
+     * =====================================================================
+     * NAVIGASI MENU & SLIDE
+     * =====================================================================
+     */
+    function switchMenu(menuId) {
+      if (menuId === "admin" && (!currentSession || currentSession.role !== "admin")) {
+        showToast("Silakan login sebagai Administrator terlebih dahulu.", "error");
+        openLoginModal("admin");
+        return;
+      }
+      currentMenu = menuId;
+      document.querySelectorAll(".menu-section").forEach(sec => sec.classList.add("hidden"));
+      const target = document.getElementById(`section-${menuId}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.className = "nav-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border border-slate-200 bg-white text-slate-700 hover:bg-slate-100";
+      });
+      const activeBtn = document.getElementById(`nav-${menuId}`);
+      if (activeBtn) {
+        activeBtn.className = "nav-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition-all border border-brand-600 bg-brand-600 text-white shadow-sm";
+      }
+      if (!currentSession || currentSession.role !== "admin") {
+        document.getElementById("nav-admin").classList.add("hidden");
+      }
+
+      if (menuId === "menu1") renderSlide("m1");
+      if (menuId === "menu2") renderSlide("m2");
+      if (menuId === "menu5") hydrateRTLForm();
+      if (menuId === "menu6") {
+        renderPublicGallery();
+        renderSchoolUploadWorkspace();
+      }
+      if (menuId === "admin") renderAdminDashboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderSlide(key) {
+      const slides = key === "m1" ? MENU1_SLIDES : MENU2_SLIDES;
+      const idx = slideIndex[key];
+      const container = document.getElementById(`${key}-slide-container`);
+      container.innerHTML = slides[idx]();
+      container.style.fontSize = `${fontSizes[key]}px`;
+
+      document.getElementById(`${key}-prev`).disabled = idx === 0;
+      document.getElementById(`${key}-next`).disabled = idx === slides.length - 1;
+
+      const dotsEl = document.getElementById(`${key}-dots`);
+      dotsEl.innerHTML = slides.map((_, i) => `
+        <button onclick="goToSlide('${key}', ${i})" class="h-3 rounded-full transition-all ${i === idx ? 'w-8 bg-brand-600' : 'w-3 bg-slate-300 hover:bg-slate-400'}" aria-label="Slide ${i+1}"></button>
+      `).join("");
+    }
+
+    function prevSlide(key) {
+      if (slideIndex[key] > 0) {
+        slideIndex[key]--;
+        renderSlide(key);
+      }
+    }
+
+    function nextSlide(key) {
+      const max = (key === "m1" ? MENU1_SLIDES.length : MENU2_SLIDES.length) - 1;
+      if (slideIndex[key] < max) {
+        slideIndex[key]++;
+        renderSlide(key);
+      }
+    }
+
+    function goToSlide(key, idx) {
+      slideIndex[key] = idx;
+      renderSlide(key);
+    }
+
+    function adjustFont(key, delta) {
+      fontSizes[key] = Math.min(28, Math.max(14, fontSizes[key] + delta));
+      document.getElementById(`${key}-slide-container`).style.fontSize = `${fontSizes[key]}px`;
+    }
+
+    function resetFont(key) {
+      fontSizes[key] = 18;
+      document.getElementById(`${key}-slide-container`).style.fontSize = "18px";
+    }
+
+    async function submitFormative(choice) {
+      if (choice === "meningkat") appState.poll.meningkat++;
+      else appState.poll.belum++;
+      saveState();
+      renderSlide("m2");
+      showToast("Terima kasih! Respon pemahaman Anda telah dicatat.", "success");
+      await callGasApi("votePoll", { choice });
+    }
+
+    /**
+     * =====================================================================
+     * AUTENTIKASI (NPSN TERBATAS 5 SEKOLAH & ADMIN) + GANTI PIN
+     * =====================================================================
+     */
+    function openLoginModal(mode = "school") {
+      setLoginMode(mode);
+      document.getElementById("login-pin").value = "";
+      document.getElementById("modal-login").classList.remove("hidden");
+    }
+
+    function setLoginMode(mode) {
+      loginMode = mode;
+      const btnSchool = document.getElementById("login-tab-school");
+      const btnAdmin = document.getElementById("login-tab-admin");
+      const fieldSchool = document.getElementById("login-school-field");
+      const fieldAdmin = document.getElementById("login-admin-field");
+      const hint = document.getElementById("login-pin-hint");
+
+      if (mode === "school") {
+        btnSchool.className = "py-2.5 rounded-xl text-sm font-bold bg-white text-brand-700 shadow-sm";
+        btnAdmin.className = "py-2.5 rounded-xl text-sm font-semibold text-slate-600";
+        fieldSchool.classList.remove("hidden");
+        fieldAdmin.classList.add("hidden");
+        hint.innerHTML = 'PIN standar purwarupa peserta: <strong class="text-slate-700">123456</strong>';
+      } else {
+        btnAdmin.className = "py-2.5 rounded-xl text-sm font-bold bg-white text-rose-700 shadow-sm";
+        btnSchool.className = "py-2.5 rounded-xl text-sm font-semibold text-slate-600";
+        fieldAdmin.classList.remove("hidden");
+        fieldSchool.classList.add("hidden");
+        hint.innerHTML = 'PIN standar purwarupa admin: <strong class="text-slate-700">202600</strong>';
+      }
+    }
+
+    function handleLogin() {
+      const pin = document.getElementById("login-pin").value.trim();
+      if (!pin) {
+        showToast("Silakan masukkan PIN akses.", "error");
+        return;
+      }
+
+      if (loginMode === "admin") {
+        if (pin !== appState.pins.admin) {
+          showToast("PIN Administrator tidak sesuai.", "error");
+          return;
+        }
+        currentSession = { role: "admin", name: "Administrator" };
+        closeModal("modal-login");
+        updateAuthUI();
+        showToast("Berhasil masuk sebagai Administrator.", "success");
+        switchMenu("admin");
+      } else {
+        const npsn = document.getElementById("login-npsn").value.trim();
+        const school = ALLOWED_SCHOOLS.find(s => s.npsn === npsn);
+        if (!school) {
+          showToast("NPSN tidak terdaftar dalam daftar 5 sekolah sasaran pengimbasan.", "error");
+          return;
+        }
+        if (pin !== appState.pins[npsn]) {
+          showToast("PIN sekolah tidak sesuai.", "error");
+          return;
+        }
+        currentSession = { role: "school", npsn: school.npsn, name: school.name };
+        closeModal("modal-login");
+        updateAuthUI();
+        showToast(`Selamat datang, ${school.name}!`, "success");
+        refreshAllViews();
+      }
+    }
+
+    function logout() {
+      currentSession = null;
+      updateAuthUI();
+      showToast("Anda telah keluar dari akun.", "info");
+      if (currentMenu === "admin") switchMenu("menu1");
+      else refreshAllViews();
+    }
+
+    function openChangePinModal() {
+      if (!currentSession) return;
+      document.getElementById("pin-old").value = "";
+      document.getElementById("pin-new").value = "";
+      document.getElementById("pin-confirm").value = "";
+      document.getElementById("pin-account-label").textContent =
+        currentSession.role === "admin"
+          ? "Akun: Administrator Portal"
+          : `Akun Sekolah: ${currentSession.name} (NPSN ${currentSession.npsn})`;
+      document.getElementById("modal-pin").classList.remove("hidden");
+    }
+
+    async function handleChangePin() {
+      const oldPin = document.getElementById("pin-old").value.trim();
+      const newPin = document.getElementById("pin-new").value.trim();
+      const confirmPin = document.getElementById("pin-confirm").value.trim();
+      const key = currentSession.role === "admin" ? "admin" : currentSession.npsn;
+
+      if (oldPin !== appState.pins[key]) {
+        showToast("PIN lama tidak sesuai.", "error");
+        return;
+      }
+      if (newPin.length < 4) {
+        showToast("PIN baru minimal 4 karakter.", "error");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showToast("Konfirmasi PIN baru tidak cocok.", "error");
+        return;
+      }
+
+      appState.pins[key] = newPin;
+      saveState();
+      closeModal("modal-pin");
+      showToast("PIN berhasil diperbarui!", "success");
+      await callGasApi("changePin", { key, newPin });
+    }
+
+    function updateAuthUI() {
+      const container = document.getElementById("auth-controls");
+      const navAdmin = document.getElementById("nav-admin");
+
+      if (!currentSession) {
+        navAdmin.classList.add("hidden");
+        container.innerHTML = `
+          <button onclick="openLoginModal('school')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+            Login Peserta / Admin
+          </button>
+        `;
+      } else {
+        if (currentSession.role === "admin") navAdmin.classList.remove("hidden");
+        else navAdmin.classList.add("hidden");
+
+        const badgeColor = currentSession.role === "admin" ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200";
+        container.innerHTML = `
+          <span class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold border ${badgeColor}">
+            ${currentSession.name}
+          </span>
+          <button onclick="openChangePinModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+            Ganti PIN
+          </button>
+          <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
+            Keluar
+          </button>
+        `;
+      }
+    }
+
+    /**
+     * =====================================================================
+     * MENU 5: FORMAT RTL & EKSTRAK / CETAK RTL
+     * =====================================================================
+     */
+    function hydrateRTLForm() {
+      const dateInput = document.getElementById("rtl-tanggal");
+      if (!dateInput.value) dateInput.value = new Date().toISOString().split("T")[0];
+
+      const badge = document.getElementById("rtl-school-badge");
+      const select = document.getElementById("rtl-school-select");
+
+      if (currentSession && currentSession.role === "school") {
+        const val = `${currentSession.name} (${currentSession.npsn})`;
+        select.value = val;
+        select.disabled = true;
+        badge.className = "px-4 py-2 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-sm font-bold";
+        badge.textContent = `Tersinkron dengan: ${currentSession.name}`;
+
+        const saved = appState.rtls[currentSession.npsn];
+        if (saved) {
+          document.getElementById("rtl-kesan").value = saved.kesan || "";
+          document.getElementById("rtl-masukan").value = saved.masukan || "";
+          document.getElementById("rtl-praktik").value = saved.praktik || "";
+          document.getElementById("rtl-langkah").value = saved.langkah || document.getElementById("rtl-langkah").value;
+          document.getElementById("rtl-pj").value = saved.pj || "";
+          document.getElementById("rtl-waktu").value = saved.waktu || "";
+          document.getElementById("rtl-indikator").value = saved.indikator || document.getElementById("rtl-indikator").value;
+          document.getElementById("rtl-bukti").value = saved.bukti || "";
+          document.getElementById("rtl-p1").value = saved.p1 || "";
+          document.getElementById("rtl-p2").value = saved.p2 || "";
+          document.getElementById("rtl-p3").value = saved.p3 || "";
+          document.getElementById("rtl-mengetahui").value = saved.mengetahui || "";
+        }
+      } else {
+        select.disabled = false;
+        badge.className = "px-4 py-2 rounded-2xl bg-slate-100 text-slate-700 text-sm font-semibold";
+        badge.textContent = "Mode Pengisian Bebas (Login NPSN untuk menyimpan progress)";
+      }
+    }
+
+    function collectRTLData() {
+      return {
+        schoolLabel: document.getElementById("rtl-school-select").value,
+        tanggal: document.getElementById("rtl-tanggal").value || new Date().toISOString().split("T")[0],
+        kesan: document.getElementById("rtl-kesan").value.trim(),
+        masukan: document.getElementById("rtl-masukan").value.trim(),
+        praktik: document.getElementById("rtl-praktik").value.trim(),
+        langkah: document.getElementById("rtl-langkah").value.trim(),
+        pj: document.getElementById("rtl-pj").value.trim(),
+        waktu: document.getElementById("rtl-waktu").value.trim(),
+        indikator: document.getElementById("rtl-indikator").value.trim(),
+        bukti: document.getElementById("rtl-bukti").value.trim(),
+        p1: document.getElementById("rtl-p1").value.trim() || "....................................",
+        p2: document.getElementById("rtl-p2").value.trim() || "....................................",
+        p3: document.getElementById("rtl-p3").value.trim() || "....................................",
+        mengetahui: document.getElementById("rtl-mengetahui").value.trim() || "....................................",
+        updatedAt: formatNow()
+      };
+    }
+
+    async function saveRTL() {
+      const data = collectRTLData();
+      const match = data.schoolLabel.match(/\((\d+)\)/);
+      const npsn = (currentSession && currentSession.role === "school") ? currentSession.npsn : (match ? match[1] : null);
+
+      if (!currentSession || currentSession.role !== "school") {
+        showToast("Untuk menyimpan RTL ke progress sekolah, silakan login menggunakan NPSN sekolah Anda. Anda tetap dapat langsung mencetak RTL.", "info");
+        return;
+      }
+
+      appState.rtls[npsn] = data;
+      saveState();
+      showToast("Rencana Tindak Lanjut (RTL) berhasil disimpan!", "success");
+      await callGasApi("saveRTL", { npsn, rtl: data });
+    }
+
+    function printRTL() {
+      const d = collectRTLData();
+      const printArea = document.getElementById("print-area");
+      printArea.innerHTML = `
+        <div style="font-family: 'Inter', Arial, sans-serif; color: #111827; line-height: 1.5; font-size: 12px;">
+          <div style="text-align: center; border-bottom: 3px double #111827; padding-bottom: 10px; margin-bottom: 18px;">
+            <h1 style="font-size: 16px; font-weight: 800; margin: 0; text-transform: uppercase;">Refleksi dan Rencana Tindak Lanjut (RTL)</h1>
+            <p style="font-size: 13px; font-weight: 600; margin: 4px 0 0;">Pengimbasan Penguatan Digitalisasi Pembelajaran</p>
+            <p style="font-size: 12px; margin: 2px 0 0;">Satuan Pendidikan: <strong>${escapeHtml(d.schoolLabel)}</strong> • Tanggal: ${escapeHtml(d.tanggal)}</p>
+          </div>
+
+          <h2 style="font-size: 13px; font-weight: 700; margin: 0 0 8px; text-transform: uppercase;">I. Refleksi Kegiatan</h2>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
+            <tr>
+              <th style="width: 22%; border: 1px solid #374151; padding: 8px; background: #f3f4f6; text-align: left;">Kesan</th>
+              <td style="border: 1px solid #374151; padding: 8px; white-space: pre-wrap;">${escapeHtml(d.kesan || "-")}</td>
+            </tr>
+            <tr>
+              <th style="border: 1px solid #374151; padding: 8px; background: #f3f4f6; text-align: left;">Masukan</th>
+              <td style="border: 1px solid #374151; padding: 8px; white-space: pre-wrap;">${escapeHtml(d.masukan || "-")}</td>
+            </tr>
+          </table>
+
+          <h2 style="font-size: 13px; font-weight: 700; margin: 0 0 8px; text-transform: uppercase;">II. Rencana Tindak Lanjut</h2>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 26px;">
+            <tr>
+              <th style="width: 28%; border: 1px solid #374151; padding: 8px; background: #f3f4f6; text-align: left;">Praktik yang Akan Diterapkan</th>
+              <td style="border: 1px solid #374151; padding: 8px; white-space: pre-wrap;">${escapeHtml(d.praktik || "-")}</td>
+            </tr>
+            <tr>
+              <th style="border: 1px solid #374151; padding: 8px; background: #f3f4f6; text-align: left;">Langkah Kegiatan</th>
+              <td style="border: 1px solid #374151; padding: 8px; white-space: pre-wrap;">${escapeHtml(d.langkah || "-")}</td>
+            </tr>
+            <tr>
+              <th style="border: 1px solid #374151; padding: 8px; background: #f3f4f6; text-align: left;">Penanggung Jawab</th>
+              <td style="border: 1px solid #374151; padding: 8px;">${escapeHtml(d.pj || "-")}</td>
+            </tr>
+            <tr>
+              <th style="border: 1px solid #374151; padding: 8px; background: #f3f4f6; text-align: left;">Waktu Pelaksanaan</th>
+              <td style="border: 1px solid #374151; padding: 8px;">${escapeHtml(d.waktu || "-")}</td>
+            </tr>
+            <tr>
+              <th style="border: 1px solid #374151; padding: 8px; background: #f3f4f6; text-align: left;">Indikator Keberhasilan</th>
+              <td style="border: 1px solid #374151; padding: 8px; white-space: pre-wrap;">${escapeHtml(d.indikator || "-")}</td>
+            </tr>
+            <tr>
+              <th style="border: 1px solid #374151; padding: 8px; background: #f3f4f6; text-align: left;">Bukti Dukung</th>
+              <td style="border: 1px solid #374151; padding: 8px; white-space: pre-wrap;">${escapeHtml(d.bukti || "-")}</td>
+            </tr>
+          </table>
+
+          <div style="page-break-inside: avoid; margin-top: 24px;">
+            <p style="text-align: center; font-weight: 700; margin-bottom: 14px;">Peserta Pengimbasan (${escapeHtml(d.schoolLabel)})</p>
+            <table style="width: 100%; border-collapse: collapse; text-align: center; margin-bottom: 28px;">
+              <tr>
+                <td style="width: 33.3%; padding: 6px;">
+                  <div>Peserta 1</div>
+                  <div style="height: 60px;"></div>
+                  <div style="font-weight: 700; text-decoration: underline;">${escapeHtml(d.p1)}</div>
+                </td>
+                <td style="width: 33.3%; padding: 6px;">
+                  <div>Peserta 2</div>
+                  <div style="height: 60px;"></div>
+                  <div style="font-weight: 700; text-decoration: underline;">${escapeHtml(d.p2)}</div>
+                </td>
+                <td style="width: 33.3%; padding: 6px;">
+                  <div>Peserta 3</div>
+                  <div style="height: 60px;"></div>
+                  <div style="font-weight: 700; text-decoration: underline;">${escapeHtml(d.p3)}</div>
+                </td>
+              </tr>
+            </table>
+            <div style="text-align: center;">
+              <div>Mengetahui,</div>
+              <div>Penanggung Jawab Pengimbasan</div>
+              <div style="height: 60px;"></div>
+              <div style="font-weight: 700; text-decoration: underline;">${escapeHtml(d.mengetahui)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    /**
+     * =====================================================================
+     * MENU 6: BUKTI BERAKTIVITAS + KOMPRESI GAMBAR & BERKAS OTOMATIS
+     * =====================================================================
+     */
+    function switchMenu6Tab(tab) {
+      const btnPub = document.getElementById("m6-tab-public");
+      const btnUp = document.getElementById("m6-tab-upload");
+      const panelPub = document.getElementById("m6-panel-public");
+      const panelUp = document.getElementById("m6-panel-upload");
+
+      if (tab === "public") {
+        btnPub.className = "px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm";
+        btnUp.className = "px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100";
+        panelPub.classList.remove("hidden");
+        panelUp.classList.add("hidden");
+        renderPublicGallery();
+      } else {
+        btnUp.className = "px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm";
+        btnPub.className = "px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100";
+        panelUp.classList.remove("hidden");
+        panelPub.classList.add("hidden");
+        renderSchoolUploadWorkspace();
+      }
+    }
+
+    function populatePublicFilters() {
+      const schoolSel = document.getElementById("filter-public-school");
+      const catSel = document.getElementById("filter-public-category");
+      schoolSel.innerHTML = `<option value="ALL">Semua Sekolah Sasaran (5 Sekolah)</option>` +
+        ALLOWED_SCHOOLS.map(s => `<option value="${s.npsn}">${s.name} (${s.npsn})</option>`).join("");
+      catSel.innerHTML = `<option value="ALL">Semua Jenis Bukti (8 Kategori)</option>` +
+        EVIDENCE_CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join("");
+    }
+
+    function renderPublicGallery() {
+      const schoolFilter = document.getElementById("filter-public-school").value;
+      const catFilter = document.getElementById("filter-public-category").value;
+      const grid = document.getElementById("public-gallery-grid");
+
+      const items = appState.uploads.filter(u => {
+        const matchS = schoolFilter === "ALL" || u.npsn === schoolFilter;
+        const matchC = catFilter === "ALL" || u.categoryId === catFilter;
+        return matchS && matchC;
+      });
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-slate-200 p-12 text-center">
+            <p class="text-slate-500 font-semibold text-base">Belum ada bukti yang diunggah pada filter ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => `
+        <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            ${item.type === "image" && item.url ? `
+              <div class="h-48 bg-slate-100 overflow-hidden cursor-pointer relative group" onclick="openPreview('${item.id}')">
+                <img src="${item.url}" alt="${escapeHtml(item.categoryLabel)}"
+                     onerror="this.src='https://placehold.co/800x500/e2e8f0/475569?text=Pratinjau+Gambar'"
+                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-xs font-semibold">
+                  Terkompresi: ${escapeHtml(item.compressedSize)}
+                </span>
+              </div>
+            ` : `
+              <div class="h-48 bg-gradient-to-br from-indigo-50 to-teal-50 flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-white shadow-sm text-indigo-600 flex items-center justify-center mb-3">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                </div>
+                <span class="text-xs font-bold text-indigo-800 uppercase">Dokumen / Tautan Eksternal</span>
+                <p class="text-xs text-slate-600 mt-1 truncate max-w-full">${escapeHtml(item.link || item.fileName)}</p>
+              </div>
+            `}
+            <div class="p-5">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold mb-2">
+                ${escapeHtml(item.schoolName)}
+              </span>
+              <h4 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(item.categoryLabel)}</h4>
+              <p class="text-xs text-slate-500 mt-1.5">Diunggah: ${escapeHtml(item.uploadedAt)}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 flex items-center gap-2">
+            ${item.url ? `
+              <button onclick="openPreview('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+                Lihat Gambar
+              </button>
+            ` : ""}
+            ${item.link ? `
+              <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold text-center transition">
+                Buka Tautan
+              </a>
+            ` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSchoolUploadWorkspace() {
+      const notice = document.getElementById("upload-auth-notice");
+      const workspace = document.getElementById("upload-school-workspace");
+
+      if (!currentSession || currentSession.role !== "school") {
+        notice.classList.remove("hidden");
+        workspace.classList.add("hidden");
+        return;
+      }
+
+      notice.classList.add("hidden");
+      workspace.classList.remove("hidden");
+      document.getElementById("upload-school-name").textContent = `${currentSession.name} (NPSN: ${currentSession.npsn})`;
+
+      const myUploads = appState.uploads.filter(u => u.npsn === currentSession.npsn);
+      const completedCats = new Set(myUploads.map(u => u.categoryId));
+      document.getElementById("upload-school-progress-text").textContent = `${completedCats.size} / ${EVIDENCE_CATEGORIES.length}`;
+
+      const container = document.getElementById("upload-cards-container");
+      container.innerHTML = EVIDENCE_CATEGORIES.map((cat, idx) => {
+        const existing = myUploads.find(u => u.categoryId === cat.id);
+        return `
+          <div class="bg-white rounded-3xl p-6 border ${existing ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-slate-400">TUGAS ${idx + 1}</span>
+                <h4 class="font-bold text-slate-900 text-base mt-0.5">${cat.label}</h4>
+                <p class="text-xs text-slate-500 mt-1">${cat.desc}</p>
+              </div>
+              <span class="shrink-0 px-3 py-1 rounded-full text-xs font-bold ${existing ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                ${existing ? 'Sudah Diunggah' : 'Belum'}
+              </span>
+            </div>
+
+            ${existing ? `
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-xs">
+                <div class="truncate">
+                  <p class="font-bold text-emerald-900 truncate">${escapeHtml(existing.fileName || existing.link)}</p>
+                  <p class="text-emerald-700">${escapeHtml(existing.uploadedAt)} • ${escapeHtml(existing.compressedSize)}</p>
+                </div>
+                <button onclick="requestDeleteUpload('${existing.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 font-bold border border-rose-200">
+                  Hapus
+                </button>
+              </div>
+            ` : ""}
+
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Gambar / Foto (Otomatis Dikompres)</label>
+                <input type="file" accept="image/*" id="file-${cat.id}" onchange="handleFileUpload('${cat.id}')"
+                  class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer border border-slate-200 rounded-xl p-1">
+              </div>
+
+              ${cat.allowLink ? `
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Atau Masukkan Tautan (URL)</label>
+                  <div class="flex gap-2">
+                    <input type="url" id="link-${cat.id}" placeholder="https://..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500">
+                    <button type="button" onclick="handleLinkSubmit('${cat.id}')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+                      Simpan
+                    </button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /**
+     * KOMPRESI GAMBAR OTOMATIS DI SISI KLIEN (HTML5 CANVAS)
+     */
+    function compressImageFile(file, maxDim = 1200, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca berkas."));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Berkas bukan gambar yang valid."));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const approxBytes = Math.round((dataUrl.length * 3) / 4);
+            resolve({
+              dataUrl,
+              originalSize: formatBytes(file.size),
+              compressedSize: formatBytes(approxBytes)
+            });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileUpload(categoryId) {
+      if (!currentSession || currentSession.role !== "school") return;
+      const input = document.getElementById(`file-${categoryId}`);
+      const file = input.files[0];
+      if (!file) return;
+
+      const cat = EVIDENCE_CATEGORIES.find(c => c.id === categoryId);
+      showToast("Mengompresi gambar secara otomatis...", "info");
+
+      try {
+        const compressed = await compressImageFile(file);
+        const newItem = {
+          id: "up-" + Date.now(),
+          npsn: currentSession.npsn,
+          schoolName: currentSession.name,
+          categoryId: cat.id,
+          categoryLabel: cat.label,
+          type: "image",
+          fileName: file.name,
+          originalSize: compressed.originalSize,
+          compressedSize: compressed.compressedSize,
+          url: compressed.dataUrl,
+          link: "",
+          uploadedAt: formatNow()
+        };
+
+        appState.uploads = appState.uploads.filter(u => !(u.npsn === currentSession.npsn && u.categoryId === categoryId));
+        appState.uploads.unshift(newItem);
+        saveState();
+        renderSchoolUploadWorkspace();
+        renderPublicGallery();
+        showToast(`Berhasil diunggah! (${compressed.originalSize} → ${compressed.compressedSize})`, "success");
+
+        const gasRes = await callGasApi("uploadEvidence", { item: newItem });
+        if (gasRes && gasRes.url) {
+          newItem.url = gasRes.url;
+          saveState();
+          renderPublicGallery();
+        }
+      } catch (err) {
+        showToast(err.message || "Gagal mengompresi gambar.", "error");
+      }
+    }
+
+    async function handleLinkSubmit(categoryId) {
+      if (!currentSession || currentSession.role !== "school") return;
+      const input = document.getElementById(`link-${categoryId}`);
+      const link = input.value.trim();
+      if (!link || !/^https?:\/\//i.test(link)) {
+        showToast("Masukkan tautan URL yang valid (diawali https:// atau http://).", "error");
+        return;
+      }
+
+      const cat = EVIDENCE_CATEGORIES.find(c => c.id === categoryId);
+      const newItem = {
+        id: "up-" + Date.now(),
+        npsn: currentSession.npsn,
+        schoolName: currentSession.name,
+        categoryId: cat.id,
+        categoryLabel: cat.label,
+        type: "link",
+        fileName: "Tautan URL",
+        originalSize: "-",
+        compressedSize: "Tautan URL",
+        url: "",
+        link: link,
+        uploadedAt: formatNow()
+      };
+
+      appState.uploads = appState.uploads.filter(u => !(u.npsn === currentSession.npsn && u.categoryId === categoryId));
+      appState.uploads.unshift(newItem);
+      saveState();
+      renderSchoolUploadWorkspace();
+      renderPublicGallery();
+      showToast("Tautan bukti berhasil disimpan!", "success");
+      await callGasApi("uploadEvidence", { item: newItem });
+    }
+
+    function openPreview(uploadId) {
+      const item = appState.uploads.find(u => u.id === uploadId);
+      if (!item) return;
+      document.getElementById("preview-title").textContent = item.categoryLabel;
+      document.getElementById("preview-subtitle").textContent = `${item.schoolName} • ${item.uploadedAt} • ${item.compressedSize}`;
+      const body = document.getElementById("preview-body");
+      if (item.url) {
+        body.innerHTML = `<img src="${item.url}" alt="${escapeHtml(item.categoryLabel)}" class="max-w-full rounded-2xl shadow-md">`;
+      } else if (item.link) {
+        body.innerHTML = `
+          <div class="text-center py-8 space-y-4">
+            <p class="text-slate-600 text-sm break-all">${escapeHtml(item.link)}</p>
+            <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="inline-block px-6 py-3 rounded-xl bg-brand-600 text-white font-bold">Buka Tautan di Tab Baru</a>
+          </div>
+        `;
+      }
+      document.getElementById("modal-preview").classList.remove("hidden");
+    }
+
+    /**
+     * =====================================================================
+     * PANEL ADMINISTRATOR: PROGRESS, HAPUS, & CETAK LAPORAN PENGIMBASAN
+     * =====================================================================
+     */
+    function getSchoolStats() {
+      return ALLOWED_SCHOOLS.map(school => {
+        const uploads = appState.uploads.filter(u => u.npsn === school.npsn);
+        const uniqueCats = new Set(uploads.map(u => u.categoryId)).size;
+        const hasRTL = Boolean(appState.rtls[school.npsn]);
+        const totalDone = uniqueCats + (hasRTL ? 1 : 0);
+        const totalTarget = EVIDENCE_CATEGORIES.length + 1;
+        const percent = Math.round((totalDone / totalTarget) * 100);
+        return { ...school, uniqueCats, hasRTL, totalDone, totalTarget, percent };
+      });
+    }
+
+    function renderAdminDashboard() {
+      const stats = getSchoolStats();
+      const totalUploads = appState.uploads.length;
+      const totalRTLs = stats.filter(s => s.hasRTL).length;
+      const avgProgress = Math.round(stats.reduce((acc, s) => acc + s.percent, 0) / stats.length);
+
+      document.getElementById("admin-kpi-grid").innerHTML = `
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">Sekolah Sasaran</p>
+          <p class="text-3xl font-extrabold text-slate-900 mt-1">${ALLOWED_SCHOOLS.length}</p>
+        </div>
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">Total Bukti Terunggah</p>
+          <p class="text-3xl font-extrabold text-brand-600 mt-1">${totalUploads}</p>
+        </div>
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">RTL Tersusun</p>
+          <p class="text-3xl font-extrabold text-teal-600 mt-1">${totalRTLs} / ${ALLOWED_SCHOOLS.length}</p>
+        </div>
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">Rata-rata Progress</p>
+          <p class="text-3xl font-extrabold text-emerald-600 mt-1">${avgProgress}%</p>
+        </div>
+      `;
+
+      document.getElementById("admin-progress-tbody").innerHTML = stats.map(s => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-4 px-6">
+            <p class="font-bold text-slate-900">${s.name}</p>
+            <p class="text-xs text-slate-500">NPSN: ${s.npsn}</p>
+          </td>
+          <td class="py-4 px-4 text-center font-bold text-slate-700">${s.uniqueCats} / 8</td>
+          <td class="py-4 px-4 text-center">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${s.hasRTL ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+              ${s.hasRTL ? 'Lengkap' : 'Belum'}
+            </span>
+          </td>
+          <td class="py-4 px-6 min-w-[200px]">
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${s.percent === 100 ? 'bg-emerald-500' : 'bg-brand-600'} rounded-full" style="width: ${s.percent}%"></div>
+              </div>
+              <span class="font-bold text-slate-800 w-10 text-right">${s.percent}%</span>
+            </div>
+          </td>
+          <td class="py-4 px-6 text-right">
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${s.percent === 100 ? 'bg-emerald-100 text-emerald-800' : s.percent > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+              ${s.percent === 100 ? 'Selesai' : s.percent > 0 ? 'Berproses' : 'Belum Mulai'}
+            </span>
+          </td>
+        </tr>
+      `).join("");
+
+      const uploadsTbody = document.getElementById("admin-uploads-tbody");
+      if (appState.uploads.length === 0) {
+        uploadsTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">Belum ada data unggahan bukti.</td></tr>`;
+      } else {
+        uploadsTbody.innerHTML = appState.uploads.map(u => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-4 px-6">
+              <p class="font-bold text-slate-900">${escapeHtml(u.schoolName)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(u.npsn)}</p>
+            </td>
+            <td class="py-4 px-4 font-semibold text-slate-800">${escapeHtml(u.categoryLabel)}</td>
+            <td class="py-4 px-4 text-xs text-slate-600">${escapeHtml(u.compressedSize)}</td>
+            <td class="py-4 px-4 text-xs text-slate-500">${escapeHtml(u.uploadedAt)}</td>
+            <td class="py-4 px-6 text-right space-x-2 whitespace-nowrap">
+              <button onclick="openPreview('${u.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Lihat</button>
+              <button onclick="requestDeleteUpload('${u.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Hapus</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function requestDeleteUpload(uploadId) {
+      const item = appState.uploads.find(u => u.id === uploadId);
+      if (!item) return;
+      document.getElementById("confirm-message").textContent =
+        `Apakah Anda yakin ingin menghapus bukti "${item.categoryLabel}" milik ${item.schoolName}? Tindakan ini tidak dapat dibatalkan.`;
+      pendingConfirmAction = async () => {
+        appState.uploads = appState.uploads.filter(u => u.id !== uploadId);
+        saveState();
+        refreshAllViews();
+        showToast("Bukti unggahan berhasil dihapus.", "success");
+        await callGasApi("deleteEvidence", { id: uploadId });
+      };
+      document.getElementById("modal-confirm").classList.remove("hidden");
+    }
+
+    document.getElementById("confirm-yes-btn").addEventListener("click", async () => {
+      closeModal("modal-confirm");
+      if (pendingConfirmAction) {
+        const fn = pendingConfirmAction;
+        pendingConfirmAction = null;
+        await fn();
+      }
+    });
+
+    function printAdminReport() {
+      const stats = getSchoolStats();
+      const totalPoll = appState.poll.meningkat + appState.poll.belum;
+      const pctMeningkat = totalPoll ? Math.round((appState.poll.meningkat / totalPoll) * 100) : 0;
+
+      const printArea = document.getElementById("print-area");
+      printArea.innerHTML = `
+        <div style="font-family: 'Inter', Arial, sans-serif; color: #111827; font-size: 12px; line-height: 1.5;">
+          <div style="text-align: center; border-bottom: 3px double #111827; padding-bottom: 10px; margin-bottom: 18px;">
+            <h1 style="font-size: 16px; font-weight: 800; margin: 0; text-transform: uppercase;">Laporan Progress Pengimbasan</h1>
+            <p style="font-size: 13px; font-weight: 600; margin: 4px 0 0;">Penguatan Digitalisasi Pembelajaran • BOSP Kinerja Terbaik</p>
+            <p style="font-size: 11px; margin: 2px 0 0;">Dicetak pada: ${escapeHtml(formatNow())}</p>
+          </div>
+
+          <h2 style="font-size: 13px; font-weight: 700; margin: 0 0 8px;">1. Rekapitulasi Progress Sekolah Sasaran</h2>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
+            <thead>
+              <tr style="background: #f3f4f6;">
+                <th style="border: 1px solid #374151; padding: 7px; text-align: left;">No</th>
+                <th style="border: 1px solid #374151; padding: 7px; text-align: left;">Satuan Pendidikan</th>
+                <th style="border: 1px solid #374151; padding: 7px; text-align: center;">NPSN</th>
+                <th style="border: 1px solid #374151; padding: 7px; text-align: center;">Bukti (8)</th>
+                <th style="border: 1px solid #374151; padding: 7px; text-align: center;">RTL (1)</th>
+                <th style="border: 1px solid #374151; padding: 7px; text-align: center;">Capaian</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${stats.map((s, idx) => `
+                <tr>
+                  <td style="border: 1px solid #374151; padding: 7px;">${idx + 1}</td>
+                  <td style="border: 1px solid #374151; padding: 7px; font-weight: 600;">${escapeHtml(s.name)}</td>
+                  <td style="border: 1px solid #374151; padding: 7px; text-align: center;">${s.npsn}</td>
+                  <td style="border: 1px solid #374151; padding: 7px; text-align: center;">${s.uniqueCats} / 8</td>
+                  <td style="border: 1px solid #374151; padding: 7px; text-align: center;">${s.hasRTL ? "Sudah" : "Belum"}</td>
+                  <td style="border: 1px solid #374151; padding: 7px; text-align: center; font-weight: 700;">${s.percent}%</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+
+          <h2 style="font-size: 13px; font-weight: 700; margin: 0 0 8px;">2. Hasil Asesmen Formatif Pemahaman Peserta</h2>
+          <p style="margin: 0 0 18px; border: 1px solid #374151; padding: 10px; background: #f9fafb;">
+            Total Responden: <strong>${totalPoll} Peserta</strong> |
+            Meningkat: <strong>${appState.poll.meningkat} (${pctMeningkat}%)</strong> |
+            Belum Meningkat: <strong>${appState.poll.belum} (${100 - pctMeningkat}%)</strong>
+          </p>
+
+          <h2 style="font-size: 13px; font-weight: 700; margin: 0 0 8px;">3. Daftar Bukti Beraktivitas Terunggah (${appState.uploads.length} Berkas)</h2>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
+            <thead>
+              <tr style="background: #f3f4f6;">
+                <th style="border: 1px solid #374151; padding: 6px; text-align: left;">Sekolah</th>
+                <th style="border: 1px solid #374151; padding: 6px; text-align: left;">Kategori Bukti</th>
+                <th style="border: 1px solid #374151; padding: 6px; text-align: left;">Waktu Unggah</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${appState.uploads.length ? appState.uploads.map(u => `
+                <tr>
+                  <td style="border: 1px solid #374151; padding: 6px;">${escapeHtml(u.schoolName)}</td>
+                  <td style="border: 1px solid #374151; padding: 6px;">${escapeHtml(u.categoryLabel)}</td>
+                  <td style="border: 1px solid #374151; padding: 6px;">${escapeHtml(u.uploadedAt)}</td>
+                </tr>
+              `).join("") : `<tr><td colspan="3" style="border: 1px solid #374151; padding: 8px; text-align: center;">Belum ada bukti diunggah.</td></tr>`}
+            </tbody>
+          </table>
+
+          <div style="margin-top: 32px; display: flex; justify-content: flex-end; page-break-inside: avoid;">
+            <div style="text-align: center; width: 240px;">
+              <div>Bandar Lampung, ${escapeHtml(new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }))}</div>
+              <div>Petugas / Penanggung Jawab Pengimbasan</div>
+              <div style="height: 60px;"></div>
+              <div style="font-weight: 700; text-decoration: underline;">Rio | Guru Informatika</div>
+            </div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    /**
+     * =====================================================================
+     * MODAL KODE GOOGLE APPS SCRIPT (SIAP DEPLOY)
+     * =====================================================================
+     */
+    const GAS_BACKEND_TEMPLATE = `/**
+ * BACKEND GOOGLE APPS SCRIPT (Code.gs)
+ * Portal Pengimbasan Penguatan Digitalisasi Pembelajaran
+ * Simpan berkas ini di Google Apps Script terikat Google Spreadsheet.
+ */
+const FOLDER_NAME = "Portal_Pengimbasan_Digitalisasi_Bukti";
+
+function getOrCreateFolder() {
+  const folders = DriveApp.getFoldersByName(FOLDER_NAME);
+  return folders.hasNext() ? folders.next() : DriveApp.createFolder(FOLDER_NAME);
+}
+
+function getSheet(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    if (headers) sh.appendRow(headers);
+  }
+  return sh;
+}
+
+function doGet(e) {
+  const action = (e.parameter && e.parameter.action) || "getState";
+  if (action === "getState") {
+    const upSheet = getSheet("Uploads", ["id","npsn","schoolName","categoryId","categoryLabel","type","fileName","originalSize","compressedSize","url","link","uploadedAt"]);
+    const upRows = upSheet.getDataRange().getValues().slice(1);
+    const uploads = upRows.map(r => ({
+      id: r[0], npsn: String(r[1]), schoolName: r[2], categoryId: r[3], categoryLabel: r[4],
+      type: r[5], fileName: r[6], originalSize: r[7], compressedSize: r[8], url: r[9], link: r[10], uploadedAt: r[11]
+    })).reverse();
+
+    const rtlSheet = getSheet("RTL", ["npsn","json","updatedAt"]);
+    const rtlRows = rtlSheet.getDataRange().getValues().slice(1);
+    const rtls = {};
+    rtlRows.forEach(r => { try { rtls[String(r[0])] = JSON.parse(r[1]); } catch(err){} });
+
+    const pollSheet = getSheet("Poll", ["choice","timestamp"]);
+    const pollRows = pollSheet.getDataRange().getValues().slice(1);
+    let meningkat = 0, belum = 0;
+    pollRows.forEach(r => { if (r[0] === "meningkat") meningkat++; else belum++; });
+
+    const pinSheet = getSheet("Pins", ["key","pin","updatedAt"]);
+    const pinRows = pinSheet.getDataRange().getValues().slice(1);
+    const pins = {};
+    pinRows.forEach(r => { pins[String(r[0])] = String(r[1]); });
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "ok", uploads, rtls, poll: { meningkat, belum }, pins
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const action = body.action;
+
+  if (action === "uploadEvidence") {
+    const item = body.item;
+    let publicUrl = item.url || "";
+    if (item.type === "image" && publicUrl.indexOf("data:image") === 0) {
+      const base64Data = publicUrl.split(",")[1];
+      const blob = Utilities.newBlob(Utilities.base64Decode(base64Data), "image/jpeg", item.npsn + "_" + item.categoryId + ".jpg");
+      const file = getOrCreateFolder().createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      publicUrl = "https://lh3.googleusercontent.com/d/" + file.getId();
+    }
+    const sh = getSheet("Uploads", ["id","npsn","schoolName","categoryId","categoryLabel","type","fileName","originalSize","compressedSize","url","link","uploadedAt"]);
+    sh.appendRow([item.id, item.npsn, item.schoolName, item.categoryId, item.categoryLabel, item.type, item.fileName, item.originalSize, item.compressedSize, publicUrl, item.link, item.uploadedAt]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok", url: publicUrl })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (action === "deleteEvidence") {
+    const sh = getSheet("Uploads");
+    const rows = sh.getDataRange().getValues();
+    for (let i = rows.length - 1; i >= 1; i--) {
+      if (String(rows[i][0]) === String(body.id)) sh.deleteRow(i + 1);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (action === "saveRTL") {
+    const sh = getSheet("RTL", ["npsn","json","updatedAt"]);
+    sh.appendRow([body.npsn, JSON.stringify(body.rtl), new Date().toISOString()]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (action === "votePoll") {
+    const sh = getSheet("Poll", ["choice","timestamp"]);
+    sh.appendRow([body.choice, new Date().toISOString()]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (action === "changePin") {
+    const sh = getSheet("Pins", ["key","pin","updatedAt"]);
+    sh.appendRow([body.key, body.newPin, new Date().toISOString()]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "unknown_action" })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function openGasModal() {
+      document.getElementById("gas-code-textarea").value = GAS_BACKEND_TEMPLATE;
+      document.getElementById("modal-gas").classList.remove("hidden");
+    }
+
+    function copyGasCode() {
+      const ta = document.getElementById("gas-code-textarea");
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Kode Google Apps Script (Code.gs) berhasil disalin!", "success");
+      } catch (err) {
+        showToast("Gagal menyalin otomatis. Silakan tekan Ctrl+C pada kotak kode.", "error");
+      }
+    }
+
+    /**
+     * =====================================================================
+     * UTILITAS UMUM (TOAST, MODAL, FORMATTER)
+     * =====================================================================
+     */
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-800 text-white"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-5 py-3.5 rounded-2xl shadow-xl text-sm font-semibold slide-fade ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.3s ease";
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(2) + " MB";
+    }
+
+    function formatNow() {
+      return new Date().toLocaleString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function refreshAllViews() {
+      if (currentMenu === "menu1") renderSlide("m1");
+      if (currentMenu === "menu2") renderSlide("m2");
+      if (currentMenu === "menu5") hydrateRTLForm();
+      if (currentMenu === "menu6") {
+        renderPublicGallery();
+        renderSchoolUploadWorkspace();
+      }
+      if (currentMenu === "admin") renderAdminDashboard();
+    }
+
+    /**
+     * BOOTSTRAP APLIKASI SAAT HALAMAN DIMUAT
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      populatePublicFilters();
+      updateAuthUI();
+
+      // Update badge status koneksi Google Apps Script
+      const badge = document.getElementById("connection-badge");
+      if (IS_GAS_CONNECTED) {
+        badge.className = "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Google Apps Script';
+        syncFromGas();
+      }
+
+      switchMenu6Tab("public");
+      switchMenu("menu1");
+    });
+  </script>
+</body>
+</html>
